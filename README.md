@@ -56,7 +56,7 @@ Available setup scripts:
 | `nvim`   | Installs Neovim dependencies, downloads Neovim on Ubuntu, clones or updates the Neovim config, and adds `vim=nvim` alias to `~/.zshrc`.                       |
 | `python` | Installs uv, installs a Python version through uv, and configures uv shell integration in `~/.zshrc`.                                                         |
 | `tmux`   | Installs tmux and clipboard support, copies the tmux config, and optionally configures tmux project directories in `~/.zshrc`.                                |
-| `zsh`    | Installs Zsh, sets it as the default shell on Linux, and configures prompt, colors, completion, file suffix aliases, `zmv`, and pager defaults in `~/.zshrc`. |
+| `zsh`    | Installs Zsh, makes it the default on Linux, and configures prompt, colors, completion, suffix and `claude` aliases, `zmv`, and pager in `~/.zshrc`.          |
 
 Preview what would be executed without running the scripts:
 
