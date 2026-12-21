@@ -1,0 +1,7 @@
+#compdef net-info
+
+_net_info() {
+    _arguments '*:: :_nothing'
+}
+
+_net_info "$@"

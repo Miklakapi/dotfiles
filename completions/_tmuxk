@@ -1,0 +1,7 @@
+#compdef tmuxk
+
+_tmuxk() {
+    _arguments '*:: :_nothing'
+}
+
+_tmuxk "$@"

@@ -2,12 +2,7 @@
 
 _serve() {
     local context state line
-    local -a options ports
-
-    options=(
-        '-h:Show help'
-        '--help:Show help'
-    )
+    local -a ports
 
     ports=(
         '3000'
