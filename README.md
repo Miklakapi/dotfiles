@@ -127,7 +127,6 @@ Zsh completions for supported commands are stored in `completions/` and loaded a
 | `sizes`         | `sizes [directory]`                       | Shows sizes of entries in a directory, sorted by size.                                                                     |
 | `project-sizes` | `project-sizes`                           | Shows sizes of projects from `TMUX_PROJECT_DIRS`, sorted by size.                                                          |
 | `serve`         | `serve [path] [port]`                     | Serves a file or directory over HTTP using `uv` or `python3`.                                                              |
-| `ssh-host`      | `ssh-host`                                | Interactively creates an SSH host entry and can generate a new SSH key if needed.                                          |
 | `ssh-run`       | `ssh-run [options] <host> <command-or-script> [arguments...]` | Runs remote commands or temporarily executes local global and project scripts on an SSH host, including the matching `lib/` directory when available. |
 | `search`        | `search [query]`                          | Searches project files with `ripgrep`, previews matches with `bat`, and opens the selected result in your editor.          |
 | `find-file`     | `find-file [options] [directory] [query]` | Searches files by name or path with `fd`, previews them with `bat`, and opens the selected file in your editor.            |
@@ -250,22 +249,6 @@ Public IP:    203.0.113.10
 Gateway:      192.168.1.1
 DNS:          1.1.1.1, 8.8.8.8
 MAC address:  aa:bb:cc:dd:ee:ff
-```
-
-### `ssh-host`
-
-Helps create an SSH host entry in `~/.ssh/config`.
-
-It asks for a host alias, hostname, user, and key name. If the key does not exist, it can generate a new `ed25519` SSH key.
-
-Example generated config:
-
-```sshconfig
-Host github.com
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/github
-  IdentitiesOnly yes
 ```
 
 ## Project workflow

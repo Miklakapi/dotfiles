@@ -33,38 +33,58 @@ _ssh-run() {
 }
 
 _ssh_run_complete_hosts() {
-    local ssh_config_path="${HOME}/.ssh/config"
     local host=""
-    local host_pattern=""
-    local -a hosts
+    local -aU hosts
 
-    if [[ ! -r "$ssh_config_path" ]]; then
-        return
-    fi
-
-    while IFS= read -r host_pattern; do
-        for host in ${(z)host_pattern}; do
-            if _ssh_run_is_concrete_host "$host"; then
-                hosts+=("$host")
-            fi
-        done
-    done < <(
-        awk '
-            tolower($1) == "host" {
-                $1 = ""
-                sub(/^[[:space:]]+/, "")
-                print
-            }
-        ' "$ssh_config_path"
-    )
+    for host in $(_ssh_run_config_hosts "${HOME}/.ssh/config"); do
+        if _ssh_run_is_concrete_host "$host"; then
+            hosts+=("$host")
+        fi
+    done
 
     if (( ${#hosts[@]} == 0 )); then
         return
     fi
 
-    hosts=("${(@u)hosts}")
-
     _describe -t ssh-hosts 'SSH host from ~/.ssh/config' hosts
+}
+
+_ssh_run_config_hosts() {
+    local config_path="$1"
+    local keyword=""
+    local values=""
+    local included_path=""
+
+    if [[ ! -r "$config_path" ]]; then
+        return
+    fi
+
+    while read -r keyword values; do
+        case "${keyword:l}" in
+        host)
+            print -l -- ${(z)values}
+            ;;
+
+        include)
+            for included_path in ${(z)values}; do
+                _ssh_run_included_hosts "$included_path"
+            done
+            ;;
+        esac
+    done < "$config_path"
+}
+
+_ssh_run_included_hosts() {
+    local pattern="${1/#\~/$HOME}"
+    local config_path=""
+
+    if [[ "$pattern" != /* ]]; then
+        pattern="${HOME}/.ssh/${pattern}"
+    fi
+
+    for config_path in ${~pattern}(N); do
+        _ssh_run_config_hosts "$config_path"
+    done
 }
 
 _ssh_run_is_concrete_host() {
