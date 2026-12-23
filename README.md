@@ -127,7 +127,6 @@ Zsh completions for supported commands are stored in `completions/` and loaded a
 | `sizes`         | `sizes [directory]`                       | Shows sizes of entries in a directory, sorted by size.                                                                     |
 | `project-sizes` | `project-sizes`                           | Shows sizes of projects from `TMUX_PROJECT_DIRS`, sorted by size.                                                          |
 | `serve`         | `serve [path] [port]`                     | Serves a file or directory over HTTP using `uv` or `python3`.                                                              |
-| `ssh-run`       | `ssh-run [options] <host> <command-or-script> [arguments...]` | Runs remote commands or temporarily executes local global and project scripts on an SSH host, including the matching `lib/` directory when available. |
 | `search`        | `search [query]`                          | Searches project files with `ripgrep`, previews matches with `bat`, and opens the selected result in your editor.          |
 | `find-file`     | `find-file [options] [directory] [query]` | Searches files by name or path with `fd`, previews them with `bat`, and opens the selected file in your editor.            |
 | `tmuxs`         | `tmuxs [project-path]`                    | Selects a project with `fzf`, opens or switches to its tmux session, and runs project startup scripts.                     |
