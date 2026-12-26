@@ -21,6 +21,7 @@ PACKAGES=(
 
 BREW_PACKAGES=(
     fd
+    Miklakapi/tap/toss
 )
 
 APT_PACKAGES=(
@@ -30,6 +31,7 @@ APT_PACKAGES=(
 main() {
     install_core_packages
     install_platform_packages
+    install_toss
     configure_bat_shell
     configure_fd_shell
     configure_eza_shell
@@ -52,6 +54,15 @@ install_platform_packages() {
 
     echo "Could not install platform packages. Missing supported package manager: brew or apt"
     exit 1
+}
+
+install_toss() {
+    if command_exists toss; then
+        echo "toss is already installed"
+        return
+    fi
+
+    curl -fsSL https://miklakapi.github.io/toss/install.sh | sudo bash
 }
 
 configure_bat_shell() {
