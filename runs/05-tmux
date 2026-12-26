@@ -17,6 +17,7 @@ main() {
     copy_tmux_config
     copy_tmk_session
     configure_tmk
+    remove_tmux_projects_config
 }
 
 install_tmux() {
@@ -79,6 +80,13 @@ copy_tmux_config() {
     fi
 
     echo "Existing tmux config was not changed."
+}
+
+# TMUX_PROJECT_* from the time of tmuxs.
+remove_tmux_projects_config() {
+    if has_zsh_block "tmux"; then
+        remove_zsh_block "tmux"
+    fi
 }
 
 copy_tmk_session() {

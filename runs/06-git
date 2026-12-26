@@ -9,7 +9,7 @@ source "$script_dir/lib/common.sh"
 main() {
     install_git
     configure_git
-    configure_repo_clone
+    remove_repo_clone_config
 }
 
 install_git() {
@@ -66,40 +66,11 @@ ask_git_config() {
     git config --global "$key" "$new_value"
 }
 
-configure_repo_clone() {
-    local github_owner="${GITHUB_OWNER:-}"
-    local new_github_owner=""
-
-    if ! ask_yes_no "Configure repo-clone? [y/N] "; then
-        echo "repo-clone config was not changed."
-        return
+# GITHUB_OWNER from the time of repo-clone, tmk has it in its configuration.
+remove_repo_clone_config() {
+    if has_zsh_block "git"; then
+        remove_zsh_block "git"
     fi
-
-    if [[ -n "$github_owner" ]]; then
-        echo "Current GitHub username: $github_owner"
-    fi
-
-    echo "Enter GitHub username used by repo-clone:"
-    echo "Leave empty to keep the current value."
-    read -r -p "GITHUB_OWNER: " new_github_owner
-
-    if [[ -n "$new_github_owner" ]]; then
-        github_owner="$new_github_owner"
-    fi
-
-    if [[ -z "$github_owner" ]]; then
-        echo "GITHUB_OWNER was not provided."
-        echo "Skipping."
-        return
-    fi
-
-    append_zsh_block "git" <<EOF
-export GITHUB_OWNER="$github_owner"
-EOF
-
-    echo "git zsh config saved to $HOME/.zshrc"
-    echo "Restart your shell or run:"
-    echo "source $HOME/.zshrc"
 }
 
 main "$@"

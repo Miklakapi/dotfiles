@@ -1,7 +1,0 @@
-#compdef project-sizes
-
-_project_sizes() {
-    _arguments '*:: :_nothing'
-}
-
-_project_sizes "$@"

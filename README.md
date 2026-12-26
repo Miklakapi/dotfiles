@@ -47,15 +47,15 @@ Available setup scripts:
 | Script   | Description                                                                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bin`    | Adds custom dotfiles commands from `bin/` to `PATH`, enables Zsh completions from `completions/`, and installs `lsof` if needed.                              |
-| `core`   | Installs common CLI tools used by the rest of the setup.                                                                                                      |
+| `core`   | Installs common CLI tools used by the rest of the setup, [tmk](https://github.com/Miklakapi/tmk) and [toss](https://github.com/Miklakapi/toss).                                                                                                      |
 | `docker` | Installs Docker on Ubuntu using the official Docker repository and adds the current user to the `docker` group.                                               |
 | `fonts`  | Installs JetBrains Mono Nerd Font using Homebrew on macOS or downloads it manually on Linux.                                                                  |
-| `git`    | Installs Git, applies global Git defaults, asks for missing user details, and optionally configures the GitHub owner used by `repo-clone`.                    |
+| `git`    | Installs Git, applies global Git defaults, and asks for missing user details.                    |
 | `golang` | Installs Go using Homebrew on macOS or the official Go tarball on Ubuntu, then adds Go paths to `~/.zshrc`.                                                   |
 | `node`   | Removes old nvm configuration, installs fnm, configures it in `~/.zshrc`, and installs the latest Node.js version.                                            |
 | `nvim`   | Installs Neovim dependencies, downloads Neovim on Ubuntu, clones or updates the Neovim config, and adds `vim=nvim` alias to `~/.zshrc`.                       |
 | `python` | Installs uv, installs a Python version through uv, and configures uv shell integration in `~/.zshrc`.                                                         |
-| `tmux`   | Installs tmux and clipboard support, copies the tmux config, and optionally configures tmux project directories in `~/.zshrc`.                                |
+| `tmux`   | Installs tmux and clipboard support, copies the tmux config, and configures tmk in `~/.config/tmk/`.                                |
 | `zsh`    | Installs Zsh, makes it the default on Linux, and configures prompt, colors, completion, suffix and `claude` aliases, `zmv`, and pager in `~/.zshrc`.          |
 
 Preview what would be executed without running the scripts:
@@ -121,40 +121,11 @@ Zsh completions for supported commands are stored in `completions/` and loaded a
 | `port-info`     | `port-info 3000`                          | Shows processes listening on a given port.                                                                                 |
 | `net-info`      | `net-info`                                | Shows current network status, connection type, IP addresses, gateway, DNS, and MAC address.                                |
 | `ensure-docker` | `ensure-docker`                           | Ensures Docker is running; starts Docker Desktop on macOS or shows a Linux start command.                                  |
-| `repo-clone`    | `repo-clone [query\|git-url]`             | Finds one of your GitHub repositories or clones a direct Git URL, asks for a target directory, then opens it with `tmuxs`. |
-| `repo-connect`  | `repo-connect <repo>`                     | Connects the current Git repository to a GitHub remote and pushes the current branch when possible.                        |
-| `backup`        | `backup <file-or-directory>`              | Creates a timestamped copy of a file or directory next to the original.                                                    |
 | `sizes`         | `sizes [directory]`                       | Shows sizes of entries in a directory, sorted by size.                                                                     |
-| `project-sizes` | `project-sizes`                           | Shows sizes of projects from `TMUX_PROJECT_DIRS`, sorted by size.                                                          |
 | `serve`         | `serve [path] [port]`                     | Serves a file or directory over HTTP using `uv` or `python3`.                                                              |
 | `search`        | `search [query]`                          | Searches project files with `ripgrep`, previews matches with `bat`, and opens the selected result in your editor.          |
 | `find-file`     | `find-file [options] [directory] [query]` | Searches files by name or path with `fd`, previews them with `bat`, and opens the selected file in your editor.            |
-| `tmuxs`         | `tmuxs [project-path]`                    | Selects a project with `fzf`, opens or switches to its tmux session, and runs project startup scripts.                     |
-| `tmuxk`         | `tmuxk`                                   | Selects one or more tmux sessions with `fzf` and kills them, running project `.mkdev/tmux-close` scripts when available.   |
-| `project-new`   | `project-new [project-name]`              | Creates a new empty project in one of `TMUX_PROJECT_DIRS`, optionally initializes Git, and can open it with `tmuxs`.       |
 | `cmds`          | `cmds`                                    | Shows available project and global commands. Project commands are listed first and highlighted with a different color.     |
-
-### `repo-clone`
-
-Finds repositories from your GitHub account, lets you select one with `fzf`, or accepts a direct Git URL.
-
-After selecting the repository, it asks which directory from `TMUX_PROJECT_DIRS` should be used, clones the repository if needed, and opens it with `tmuxs`.
-
-It uses the `GITHUB_OWNER` variable configured by:
-
-```bash
-./run git
-```
-
-Clone directories are read from `TMUX_PROJECT_DIRS`, configured by:
-
-```bash
-./run tmux
-```
-
-<p align="center">
-  <img src="assets/repo-clone.gif" alt="repo-clone demo">
-</p>
 
 ### `search`
 
@@ -188,37 +159,6 @@ find-file ./packages controller
 find-file --all ./packages
 ```
 
-### `tmuxs`
-
-Opens projects as tmux sessions.
-
-Without arguments, it shows projects from `TMUX_PROJECT_DIRS` and `TMUX_PROJECTS` in `fzf`.
-If the selected project already has an open tmux session, it switches to it.
-Otherwise, it creates a new session, sets project-specific tmux environment variables, and runs `.mkdev/tmux-session` if available.
-
-The project list shows markers for useful context:
-
-```text
-[S] open tmux session
-[G] git repository
-[C] local .mkdev/tmux-session
-[B] local ./bin
-```
-
-<p align="center">
-  <img src="assets/tmuxs.gif" alt="tmuxs demo">
-</p>
-
-### `tmuxk`
-
-Lets you select one or more running tmux sessions with `fzf` and kill them safely.
-
-If a selected session has `TMUX_PROJECT_ROOT` configured and the project contains an executable `.mkdev/tmux-close` file, it runs that script before killing the session.
-
-<p align="center">
-  <img src="assets/tmuxk.gif" alt="tmuxk demo">
-</p>
-
 ### `port-info`
 
 Shows which process is listening on a given port.
@@ -250,59 +190,11 @@ DNS:          1.1.1.1, 8.8.8.8
 MAC address:  aa:bb:cc:dd:ee:ff
 ```
 
-## Project workflow
+## Projects
 
-This setup is project-oriented rather than workspace-oriented.
+Every project gets its own tmux session, handled by [tmk](https://github.com/Miklakapi/tmk). `prefix` + `f` opens the project list.
 
-Global commands from this repository are available everywhere after running `./run bin`.
-When a project is opened with `tmuxs`, it gets its own tmux session and project-specific environment.
-
-A project can define local automation files:
-
-| File                  | Purpose                                                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.mkdev/tmux-session` | Runs when a new tmux session is created for the project. It can create windows, start development servers, open editors, or prepare the project environment. |
-| `.mkdev/tmux-close`   | Runs before `tmuxk` kills the project session. It can stop containers, shut down background processes, or clean up local resources.                          |
-| `.tmux-ignore`        | Excludes the project from the `tmuxs` project picker.                                                                                                        |
-
-When `tmuxs` opens a project, it also checks for local `./bin` and `./completions` directories.
-If they exist, project commands and completions are loaded only inside that tmux session.
-
-This gives each project its own commands and completions without making them globally available.
-
-Example project layout:
-
-```text
-my-project/
-  bin/
-    dev
-    test-api
-  completions/
-    _dev
-  .mkdev/
-    tmux-session
-    tmux-close
-```
-
-Example `.mkdev/tmux-session`:
-
-```bash
-#!/usr/bin/env bash
-
-tmux rename-window editor
-tmux send-keys "nvim" C-m
-
-tmux new-window -n server
-tmux send-keys "npm run dev" C-m
-```
-
-Example `.mkdev/tmux-close`:
-
-```bash
-#!/usr/bin/env bash
-
-docker compose down
-```
+`./run tmux` asks where your projects are and sets up the windows of a new session. To change them, edit the files in `~/.config/tmk/`, described in the [documentation of tmk](https://github.com/Miklakapi/tmk#documentation).
 
 ## Test Ubuntu setup
 
