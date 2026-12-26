@@ -129,20 +129,6 @@ configure_tmk() {
     echo "tmk config saved to $target"
 }
 
-confirm_write() {
-    local target="$1"
-
-    mkdir -p "$(dirname "$target")"
-
-    if [[ ! -f "$target" ]]; then
-        return
-    fi
-
-    echo "File already exists:"
-    echo "$target"
-    ask_yes_no "Overwrite it? [y/N] "
-}
-
 print_yaml_paths() {
     local paths=()
     local path=""

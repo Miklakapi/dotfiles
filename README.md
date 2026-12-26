@@ -50,7 +50,7 @@ Available setup scripts:
 | `core`   | Installs common CLI tools used by the rest of the setup, [tmk](https://github.com/Miklakapi/tmk) and [toss](https://github.com/Miklakapi/toss).                                                                                                      |
 | `docker` | Installs Docker on Ubuntu using the official Docker repository and adds the current user to the `docker` group.                                               |
 | `fonts`  | Installs JetBrains Mono Nerd Font using Homebrew on macOS or downloads it manually on Linux.                                                                  |
-| `git`    | Installs Git, applies global Git defaults, and asks for missing user details.                    |
+| `git`    | Installs Git, applies global Git defaults and ignore rules, and asks for missing user details.                    |
 | `golang` | Installs Go using Homebrew on macOS or the official Go tarball on Ubuntu, then adds Go paths to `~/.zshrc`.                                                   |
 | `node`   | Removes old nvm configuration, installs fnm, configures it in `~/.zshrc`, and installs the latest Node.js version.                                            |
 | `nvim`   | Installs Neovim dependencies, downloads Neovim on Ubuntu, clones or updates the Neovim config, and adds `vim=nvim` alias to `~/.zshrc`.                       |

@@ -168,6 +168,20 @@ remove_zsh_line() {
     rm -f "$temp_file"
 }
 
+confirm_write() {
+    local target="$1"
+
+    mkdir -p "$(dirname "$target")"
+
+    if [[ ! -f "$target" ]]; then
+        return
+    fi
+
+    echo "File already exists:"
+    echo "$target"
+    ask_yes_no "Overwrite it? [y/N] "
+}
+
 ask_yes_no() {
     local question="$1"
     local default_answer="${2:-no}"

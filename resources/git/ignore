@@ -1,0 +1,5 @@
+.DS_Store
+.mkdev/
+.tmk/
+*.swp
+*.swo

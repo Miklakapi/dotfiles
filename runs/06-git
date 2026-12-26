@@ -6,9 +6,13 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 source "$script_dir/lib/common.sh"
 
+git_ignore_source="$script_dir/resources/git/ignore"
+git_ignore_target="$HOME/.config/git/ignore"
+
 main() {
     install_git
     configure_git
+    copy_git_ignore
     remove_repo_clone_config
 }
 
@@ -42,6 +46,16 @@ configure_git_defaults() {
     git config --global diff.algorithm histogram
 
     echo "git defaults configured"
+}
+
+# Git reads this file by itself, for every repository.
+copy_git_ignore() {
+    if ! confirm_write "$git_ignore_target"; then
+        return
+    fi
+
+    cp "$git_ignore_source" "$git_ignore_target"
+    echo "git ignore saved to $git_ignore_target"
 }
 
 ask_git_config() {
