@@ -47,13 +47,8 @@ show_commands() {
 }
 
 get_project_bin_dir() {
-    if [[ -n "${TMUX_PROJECT_BIN:-}" && -d "$TMUX_PROJECT_BIN" ]]; then
-        echo "$TMUX_PROJECT_BIN"
-        return
-    fi
-
-    if [[ -n "${TMUX_PROJECT_ROOT:-}" && -d "$TMUX_PROJECT_ROOT/bin" ]]; then
-        echo "$TMUX_PROJECT_ROOT/bin"
+    if [[ -n "${TMK_PROJECT_ROOT:-}" && -d "$TMK_PROJECT_ROOT/bin" ]]; then
+        echo "$TMK_PROJECT_ROOT/bin"
         return
     fi
 

@@ -1,0 +1,9 @@
+windows:
+  - name: nvim
+    run: nvim .
+  - name: zsh
+  - name: dev
+    run: npm run dev -- --force
+    if_file: package.json
+  - name: dev
+    if_file: go.mod
