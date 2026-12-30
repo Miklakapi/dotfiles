@@ -16,26 +16,38 @@ main() {
 }
 
 install_go() {
-    if command_exists go; then
-        echo "go is already installed"
-        go version
-        return
-    fi
-
     if is_macos; then
-        install_package "go"
+        install_go_macos
         return
     fi
 
-    install_go_ubuntu
+    install_go_linux
 }
 
-install_go_ubuntu() {
+install_go_macos() {
+    if command_exists go; then
+        echo "go is already installed"
+        return
+    fi
+
+    install_package "go"
+}
+
+installed_go_version() {
+    GOTOOLCHAIN=local /usr/local/go/bin/go env GOVERSION 2>/dev/null || true
+}
+
+install_go_linux() {
     local arch=""
     local go_tarball=""
     local go_url=""
 
     if ! command_exists apt; then
+        return
+    fi
+
+    if [[ "$(installed_go_version)" == "go$go_version" ]]; then
+        echo "go $go_version is already installed"
         return
     fi
 
