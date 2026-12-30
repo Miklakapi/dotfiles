@@ -21,8 +21,6 @@ PACKAGES=(
 
 BREW_PACKAGES=(
     fd
-    Miklakapi/tap/tmk
-    Miklakapi/tap/toss
 )
 
 APT_PACKAGES=(
@@ -32,8 +30,6 @@ APT_PACKAGES=(
 main() {
     install_core_packages
     install_platform_packages
-    install_own_package "tmk"
-    install_own_package "toss"
     link_command "batcat" "bat"
     link_command "fdfind" "fd"
     configure_local_bin_path
@@ -58,18 +54,6 @@ install_platform_packages() {
 
     echo "Could not install platform packages. Missing supported package manager: brew or apt"
     exit 1
-}
-
-# Brew has them already, apt needs the repository which the installer of each one adds.
-install_own_package() {
-    local package="$1"
-
-    if command_exists "$package"; then
-        echo "$package is already installed"
-        return
-    fi
-
-    curl -fsSL "https://miklakapi.github.io/$package/install.sh" | sudo bash
 }
 
 # Debian and Ubuntu rename some commands, and scripts do not see aliases.

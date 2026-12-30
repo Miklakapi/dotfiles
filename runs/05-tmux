@@ -6,8 +6,6 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmux_config_source="$script_dir/resources/tmux.conf"
 tmux_config_dir="$HOME/.config/tmux"
 tmux_config_target="$tmux_config_dir/tmux.conf"
-tmk_resources_dir="$script_dir/resources/tmk"
-tmk_config_dir="$HOME/.config/tmk"
 
 source "$script_dir/lib/common.sh"
 
@@ -15,8 +13,6 @@ main() {
     install_tmux
     install_clipboard_dependencies
     copy_tmux_config
-    copy_tmk_session
-    configure_tmk
     remove_tmux_projects_config
 }
 
@@ -87,78 +83,6 @@ remove_tmux_projects_config() {
     if has_zsh_block "tmux"; then
         remove_zsh_block "tmux"
     fi
-}
-
-copy_tmk_session() {
-    local target="$tmk_config_dir/session.yaml"
-
-    if ! confirm_write "$target"; then
-        return
-    fi
-
-    cp "$tmk_resources_dir/session.yaml" "$target"
-    echo "tmk session saved to $target"
-}
-
-configure_tmk() {
-    local target="$tmk_config_dir/config.yaml"
-    local project_dirs=""
-    local projects=""
-
-    if ! confirm_write "$target"; then
-        return
-    fi
-
-    echo "Enter project directories separated by colon:"
-    echo 'Example: ~/Code/personal:~/Code/work'
-    read -r -p "Project directories: " project_dirs
-
-    echo "Enter single projects separated by colon, the home directory is always one:"
-    echo 'Example: ~/.config/nvim:~/.config/tmux'
-    read -r -p "Projects: " projects
-
-    {
-        echo "project_dirs:"
-        print_yaml_paths "$project_dirs"
-        echo "projects:"
-        print_yaml_paths "$projects"
-        echo "  - '~/'"
-        cat "$tmk_resources_dir/config.yaml"
-    } >"$target"
-
-    echo "tmk config saved to $target"
-}
-
-print_yaml_paths() {
-    local paths=()
-    local path=""
-    local quote="'"
-
-    IFS=":" read -ra paths <<<"$1"
-
-    for path in "${paths[@]}"; do
-        path="$(to_tmk_path "$path")"
-
-        # The home directory is added separately.
-        if [[ -n "$path" && "$path" != "~/" ]]; then
-            echo "  - '${path//$quote/$quote$quote}'"
-        fi
-    done
-}
-
-# tmk expands only a leading "~/".
-to_tmk_path() {
-    local path="$1"
-
-    if [[ "$path" == '$HOME'* ]]; then
-        path="~${path#'$HOME'}"
-    fi
-
-    if [[ "$path" == "~" ]]; then
-        path="~/"
-    fi
-
-    echo "$path"
 }
 
 main "$@"

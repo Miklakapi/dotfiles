@@ -31,7 +31,7 @@ Run all setup scripts:
 This runs all executable scripts from the `runs/` directory in alphabetical order:
 
 ```text
-bin core docker fonts git golang node nvim python tmux zsh
+core zsh bin fonts tmux git node python golang nvim nvim-config docker tmk toss
 ```
 
 Run only one setup script:
@@ -47,16 +47,19 @@ Available setup scripts:
 | Script   | Description                                                                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bin`    | Adds custom dotfiles commands from `bin/` to `PATH`, enables Zsh completions from `completions/`, and installs `lsof` if needed.                              |
-| `core`   | Installs common CLI tools used by the rest of the setup, [tmk](https://github.com/Miklakapi/tmk) and [toss](https://github.com/Miklakapi/toss).                                                                                                      |
+| `core`   | Installs common CLI tools used by the rest of the setup.                                                                                                                                                                                             |
 | `docker` | Installs Docker on Ubuntu and Debian using the official Docker repository and adds the current user to the `docker` group.                                             |
 | `fonts`  | Installs JetBrains Mono Nerd Font using Homebrew on macOS or downloads it manually on Linux.                                                                  |
 | `git`    | Installs Git, applies global Git defaults and ignore rules, and asks for missing user details.                    |
 | `golang` | Installs Go using Homebrew on macOS or the official Go tarball on Linux, then adds Go paths to `~/.zshrc`.                                                    |
 | `node`   | Removes old nvm configuration, installs fnm, configures it in `~/.zshrc`, and sets the Node.js version pinned in the script as default.                       |
-| `nvim`   | Installs Neovim dependencies, on Linux the Neovim and tree-sitter versions pinned in the script, clones or updates the Neovim config, restores its plugins from `lazy-lock.json`, and adds `vim=nvim` alias to `~/.zshrc`.|
+| `nvim`   | Installs Neovim, on Linux the version pinned in the script, and adds `vim=nvim` alias to `~/.zshrc`.                                                                                                                      |
+| `nvim-config` | Installs the dependencies of my Neovim config, clones or updates it and restores its plugins from `lazy-lock.json`. |
 | `python` | Installs uv, installs a Python version through uv, and configures uv shell integration in `~/.zshrc`.                                                         |
-| `tmux`   | Installs tmux and clipboard support, copies the tmux config, and configures tmk in `~/.config/tmk/`.                                |
+| `tmux`   | Installs tmux and clipboard support and copies the tmux config.                                                                     |
 | `zsh`    | Installs Zsh, makes it the default on Linux, and configures prompt, colors, completion, suffix and `claude` aliases, `zmv`, and pager in `~/.zshrc`.          |
+| `tmk`    | Installs [tmk](https://github.com/Miklakapi/tmk) and configures it in `~/.config/tmk/`.                                                                       |
+| `toss`   | Installs [toss](https://github.com/Miklakapi/toss).                                                                                                           |
 
 Run a profile, which is a list of scripts in `profiles/`:
 
@@ -64,7 +67,7 @@ Run a profile, which is a list of scripts in `profiles/`:
 ./run dev
 ```
 
-`dev` is the full setup for a development machine.
+`dev` is the full setup for a development machine, `server` is for a machine nobody develops on: among others, Neovim without any config or plugins.
 
 `core` always runs, then you choose the other scripts from a list:
 
@@ -204,7 +207,7 @@ MAC address:  aa:bb:cc:dd:ee:ff
 
 Every project gets its own tmux session, handled by [tmk](https://github.com/Miklakapi/tmk). `prefix` + `f` opens the project list.
 
-`./run tmux` asks where your projects are and sets up the windows of a new session. To change them, edit the files in `~/.config/tmk/`, described in the [documentation of tmk](https://github.com/Miklakapi/tmk#documentation).
+`./run tmk` asks where your projects are and sets up the windows of a new session. To change them, edit the files in `~/.config/tmk/`, described in the [documentation of tmk](https://github.com/Miklakapi/tmk#documentation).
 
 ## Test Ubuntu setup
 

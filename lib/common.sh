@@ -15,6 +15,23 @@ require_command() {
     return 1
 }
 
+# Brew takes them from my tap, apt needs the repository which the installer of each one adds.
+install_own_package() {
+    local package="$1"
+
+    if command_exists "$package"; then
+        echo "$package is already installed"
+        return
+    fi
+
+    if command_exists brew; then
+        install_brew_packages "Miklakapi/tap/$package"
+        return
+    fi
+
+    curl -fsSL "https://miklakapi.github.io/$package/install.sh" | sudo bash
+}
+
 is_macos() {
     [[ "$(uname -s)" == "Darwin" ]]
 }
@@ -25,6 +42,22 @@ is_ubuntu() {
 
 is_debian() {
     [[ -f /etc/os-release ]] && grep -q '^ID=debian$' /etc/os-release
+}
+
+get_linux_arch() {
+    local arch=""
+
+    arch="$(uname -m)"
+
+    if [[ "$arch" == "x86_64" ]]; then
+        echo "x86_64"
+        return
+    fi
+
+    if [[ "$arch" == "aarch64" ]] || [[ "$arch" == "arm64" ]]; then
+        echo "arm64"
+        return
+    fi
 }
 
 install_package() {

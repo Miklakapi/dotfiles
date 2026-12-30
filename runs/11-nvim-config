@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+
+set -e
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+source "$script_dir/lib/common.sh"
+
+nvim_config_repo="https://github.com/Miklakapi/nvim-config.git"
+nvim_config_dir="$HOME/.config/nvim"
+tree_sitter_version="0.27.3"
+
+main() {
+    check_git
+    install_nvim_dependencies
+    install_nvim_config
+    restore_nvim_plugins
+}
+
+check_git() {
+    if command_exists git; then
+        return
+    fi
+
+    echo "git is required for nvim config"
+    exit 1
+}
+
+install_nvim_dependencies() {
+    if is_macos; then
+        install_packages ripgrep fd tree-sitter tree-sitter-cli
+        return
+    fi
+
+    install_packages curl unzip build-essential ripgrep fd-find
+    install_tree_sitter_cli_linux
+}
+
+install_tree_sitter_cli_linux() {
+    local arch=""
+    local tree_sitter_arch=""
+    local tree_sitter_file=""
+    local tree_sitter_url=""
+
+    if [[ "$(installed_tree_sitter_version)" == "$tree_sitter_version" ]]; then
+        echo "tree-sitter $tree_sitter_version is already installed"
+        return
+    fi
+
+    arch="$(get_linux_arch)"
+
+    if [[ -z "$arch" ]]; then
+        return
+    fi
+
+    tree_sitter_arch="$arch"
+
+    if [[ "$arch" == "x86_64" ]]; then
+        tree_sitter_arch="x64"
+    fi
+
+    tree_sitter_file="tree-sitter-cli-linux-${tree_sitter_arch}.zip"
+    tree_sitter_url="https://github.com/tree-sitter/tree-sitter/releases/download/v${tree_sitter_version}/${tree_sitter_file}"
+
+    rm -rf /tmp/tree-sitter-cli
+    mkdir -p /tmp/tree-sitter-cli
+
+    curl -fsSL "$tree_sitter_url" -o "/tmp/$tree_sitter_file"
+    unzip -o "/tmp/$tree_sitter_file" -d /tmp/tree-sitter-cli
+
+    chmod +x /tmp/tree-sitter-cli/tree-sitter
+    sudo mv /tmp/tree-sitter-cli/tree-sitter /usr/local/bin/tree-sitter
+}
+
+installed_tree_sitter_version() {
+    /usr/local/bin/tree-sitter --version 2>/dev/null | awk '{ print $2 }'
+}
+
+install_nvim_config() {
+    mkdir -p "$HOME/.config"
+
+    if [[ -d "$nvim_config_dir/.git" ]]; then
+        echo "nvim config is already installed"
+        git -C "$nvim_config_dir" pull
+        return
+    fi
+
+    if [[ -d "$nvim_config_dir" ]]; then
+        echo "$nvim_config_dir already exists and is not a git repository"
+        return
+    fi
+
+    git clone "$nvim_config_repo" "$nvim_config_dir"
+}
+
+# Plugins which are already installed do not follow lazy-lock.json by themselves.
+restore_nvim_plugins() {
+    nvim --headless "+Lazy! restore" +qa
+}
+
+main
