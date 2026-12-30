@@ -6,7 +6,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 source "$script_dir/lib/common.sh"
 
-go_version="1.26.3"
+go_version="1.27.5"
 
 main() {
     install_go
