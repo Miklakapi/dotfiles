@@ -64,13 +64,13 @@ configure_zsh_colors() {
     append_zsh_block "zsh colors" <<'EOF'
 if [[ "$(uname -s)" == "Darwin" ]]; then
     export CLICOLOR=1
-    alias ls='ls -G'
+    command -v eza >/dev/null 2>&1 || alias ls='ls -G'
 else
     if [[ -x /usr/bin/dircolors ]]; then
         [[ -r ~/.dircolors ]] && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     fi
 
-    alias ls='ls --color=auto'
+    command -v eza >/dev/null 2>&1 || alias ls='ls --color=auto'
 fi
 
 alias grep='grep --color=auto'
