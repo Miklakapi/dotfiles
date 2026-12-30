@@ -133,10 +133,6 @@ Interactive project search powered by `ripgrep`, `fzf`, and `bat`.
 
 It updates results as you type, shows a highlighted preview on the right, and opens the selected match in `$VISUAL`, `$EDITOR`, `nvim`, or `vim`.
 
-<p align="center">
-  <img src="assets/search.gif" alt="search demo">
-</p>
-
 ### `find-file`
 
 Interactive file search powered by `fd`, `fzf`, and `bat`.
