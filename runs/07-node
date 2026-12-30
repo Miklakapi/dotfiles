@@ -6,6 +6,8 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 source "$script_dir/lib/common.sh"
 
+node_version="26.15.1"
+
 main() {
     remove_nvm
     install_fnm
@@ -151,8 +153,8 @@ install_node() {
         return
     fi
 
-    fnm install --latest
-    fnm default latest
+    fnm install "$node_version"
+    fnm default "$node_version"
 }
 
 main

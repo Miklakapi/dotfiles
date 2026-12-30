@@ -52,7 +52,7 @@ Available setup scripts:
 | `fonts`  | Installs JetBrains Mono Nerd Font using Homebrew on macOS or downloads it manually on Linux.                                                                  |
 | `git`    | Installs Git, applies global Git defaults and ignore rules, and asks for missing user details.                    |
 | `golang` | Installs Go using Homebrew on macOS or the official Go tarball on Linux, then adds Go paths to `~/.zshrc`.                                                    |
-| `node`   | Removes old nvm configuration, installs fnm, configures it in `~/.zshrc`, and installs the latest Node.js version.                                            |
+| `node`   | Removes old nvm configuration, installs fnm, configures it in `~/.zshrc`, and sets the Node.js version pinned in the script as default.                       |
 | `nvim`   | Installs Neovim dependencies, downloads Neovim on Linux, clones or updates the Neovim config, and adds `vim=nvim` alias to `~/.zshrc`.                        |
 | `python` | Installs uv, installs a Python version through uv, and configures uv shell integration in `~/.zshrc`.                                                         |
 | `tmux`   | Installs tmux and clipboard support, copies the tmux config, and configures tmk in `~/.config/tmk/`.                                |
