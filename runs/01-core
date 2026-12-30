@@ -34,8 +34,10 @@ main() {
     install_platform_packages
     install_own_package "tmk"
     install_own_package "toss"
-    configure_bat_shell
-    configure_fd_shell
+    link_command "batcat" "bat"
+    link_command "fdfind" "fd"
+    configure_local_bin_path
+    remove_bat_and_fd_aliases
     configure_eza_shell
 }
 
@@ -70,20 +72,34 @@ install_own_package() {
     curl -fsSL "https://miklakapi.github.io/$package/install.sh" | sudo bash
 }
 
-configure_bat_shell() {
-    append_zsh_block "bat" <<'EOF'
-if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
-    alias bat="batcat"
-fi
-EOF
+# Debian and Ubuntu rename some commands, and scripts do not see aliases.
+link_command() {
+    local installed="$1"
+    local expected="$2"
+
+    if ! command_exists "$installed"; then
+        return
+    fi
+
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$(command -v "$installed")" "$HOME/.local/bin/$expected"
 }
 
-configure_fd_shell() {
-    append_zsh_block "fd" <<'EOF'
-if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
-    alias fd="fdfind"
-fi
-EOF
+configure_local_bin_path() {
+    append_zsh_block "local bin" <<'EOT'
+export PATH="$HOME/.local/bin:$PATH"
+EOT
+}
+
+# From the time before the links.
+remove_bat_and_fd_aliases() {
+    local name=""
+
+    for name in bat fd; do
+        if has_zsh_block "$name"; then
+            remove_zsh_block "$name"
+        fi
+    done
 }
 
 configure_eza_shell() {
