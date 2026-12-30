@@ -34,11 +34,27 @@ execute() {
     "$@"
 }
 
+# Everything needs core, fzf included. The sort brings back the order of the runs.
+pick_scripts() {
+    fzf --multi --reverse --delimiter=/ --with-nth=-1 --header="Tab: select, Enter: run, Esc: cancel" | sort
+}
+
 log "$script_dir -- $filter"
 
 cd "$script_dir"
 
 scripts=$(find ./runs -maxdepth 1 -mindepth 1 -type f -perm -111 | sort)
+
+if [[ -f "profiles/$filter" ]]; then
+    scripts=$(sed 's|^|./runs/|' "profiles/$filter")
+    filter=""
+fi
+
+if [[ "$filter" == "pick" ]]; then
+    execute ./runs/01-core
+    scripts=$(echo "$scripts" | grep -v "01-core" | pick_scripts)
+    filter=""
+fi
 
 for script in $scripts; do
     if [[ -n "$filter" ]] && echo "$script" | grep -qv "$filter"; then

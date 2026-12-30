@@ -58,6 +58,20 @@ Available setup scripts:
 | `tmux`   | Installs tmux and clipboard support, copies the tmux config, and configures tmk in `~/.config/tmk/`.                                |
 | `zsh`    | Installs Zsh, makes it the default on Linux, and configures prompt, colors, completion, suffix and `claude` aliases, `zmv`, and pager in `~/.zshrc`.          |
 
+Run a profile, which is a list of scripts in `profiles/`:
+
+```bash
+./run dev
+```
+
+`dev` is the full setup for a development machine.
+
+`core` always runs, then you choose the other scripts from a list:
+
+```bash
+./run pick
+```
+
 Preview what would be executed without running the scripts:
 
 ```bash
