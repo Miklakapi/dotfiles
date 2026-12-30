@@ -53,7 +53,7 @@ Available setup scripts:
 | `git`    | Installs Git, applies global Git defaults and ignore rules, and asks for missing user details.                    |
 | `golang` | Installs Go using Homebrew on macOS or the official Go tarball on Linux, then adds Go paths to `~/.zshrc`.                                                    |
 | `node`   | Removes old nvm configuration, installs fnm, configures it in `~/.zshrc`, and sets the Node.js version pinned in the script as default.                       |
-| `nvim`   | Installs Neovim dependencies, downloads Neovim on Linux, clones or updates the Neovim config, and adds `vim=nvim` alias to `~/.zshrc`.                        |
+| `nvim`   | Installs Neovim dependencies, on Linux the Neovim and tree-sitter versions pinned in the script, clones or updates the Neovim config, restores its plugins from `lazy-lock.json`, and adds `vim=nvim` alias to `~/.zshrc`.|
 | `python` | Installs uv, installs a Python version through uv, and configures uv shell integration in `~/.zshrc`.                                                         |
 | `tmux`   | Installs tmux and clipboard support, copies the tmux config, and configures tmk in `~/.config/tmk/`.                                |
 | `zsh`    | Installs Zsh, makes it the default on Linux, and configures prompt, colors, completion, suffix and `claude` aliases, `zmv`, and pager in `~/.zshrc`.          |

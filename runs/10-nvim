@@ -8,11 +8,14 @@ source "$script_dir/lib/common.sh"
 
 nvim_config_repo="https://github.com/Miklakapi/nvim-config.git"
 nvim_config_dir="$HOME/.config/nvim"
+nvim_version="0.13.0"
+tree_sitter_version="0.27.3"
 
 main () {
     check_git
     install_nvim_dependencies
     install_nvim_config
+    restore_nvim_plugins
     configure_nvim_shell
 }
 
@@ -64,9 +67,8 @@ install_neovim_linux() {
     local nvim_file=""
     local nvim_url=""
 
-    if command_exists nvim; then
-        echo "nvim is already installed"
-        nvim --version | head -n 1
+    if [[ "$(installed_nvim_version)" == "NVIM v$nvim_version" ]]; then
+        echo "nvim $nvim_version is already installed"
         return
     fi
 
@@ -77,7 +79,7 @@ install_neovim_linux() {
     fi
 
     nvim_file="nvim-linux-${arch}.tar.gz"
-    nvim_url="https://github.com/neovim/neovim/releases/latest/download/${nvim_file}"
+    nvim_url="https://github.com/neovim/neovim/releases/download/v${nvim_version}/${nvim_file}"
 
     curl -fsSL "$nvim_url" -o "/tmp/$nvim_file"
 
@@ -93,9 +95,8 @@ install_tree_sitter_cli_linux() {
     local tree_sitter_file=""
     local tree_sitter_url=""
 
-    if command_exists tree-sitter; then
-        echo "tree-sitter is already installed"
-        tree-sitter --version
+    if [[ "$(installed_tree_sitter_version)" == "$tree_sitter_version" ]]; then
+        echo "tree-sitter $tree_sitter_version is already installed"
         return
     fi
 
@@ -112,7 +113,7 @@ install_tree_sitter_cli_linux() {
     fi
 
     tree_sitter_file="tree-sitter-cli-linux-${tree_sitter_arch}.zip"
-    tree_sitter_url="https://github.com/tree-sitter/tree-sitter/releases/latest/download/${tree_sitter_file}"
+    tree_sitter_url="https://github.com/tree-sitter/tree-sitter/releases/download/v${tree_sitter_version}/${tree_sitter_file}"
 
     rm -rf /tmp/tree-sitter-cli
     mkdir -p /tmp/tree-sitter-cli
@@ -122,6 +123,14 @@ install_tree_sitter_cli_linux() {
 
     chmod +x /tmp/tree-sitter-cli/tree-sitter
     sudo mv /tmp/tree-sitter-cli/tree-sitter /usr/local/bin/tree-sitter
+}
+
+installed_nvim_version() {
+    /opt/nvim/bin/nvim --version 2>/dev/null | head -n 1
+}
+
+installed_tree_sitter_version() {
+    /usr/local/bin/tree-sitter --version 2>/dev/null | awk '{ print $2 }'
 }
 
 get_linux_arch() {
@@ -155,6 +164,11 @@ install_nvim_config() {
     fi
 
     git clone "$nvim_config_repo" "$nvim_config_dir"
+}
+
+# Plugins which are already installed do not follow lazy-lock.json by themselves.
+restore_nvim_plugins() {
+    nvim --headless "+Lazy! restore" +qa
 }
 
 configure_nvim_shell() {
