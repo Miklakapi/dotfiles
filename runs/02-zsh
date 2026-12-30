@@ -50,7 +50,9 @@ set_default_shell() {
         echo "$zsh_path" | sudo tee -a /etc/shells >/dev/null
     fi
 
-    chsh -s "$zsh_path"
+    if ! chsh -s "$zsh_path"; then
+        echo "Default shell was not changed. Change it with: chsh -s $zsh_path" >&2
+    fi
 }
 
 configure_zsh_prompt() {
