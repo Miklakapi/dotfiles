@@ -32,8 +32,8 @@ install_docker() {
         exit 0
     fi
 
-    if is_ubuntu; then
-        install_docker_on_ubuntu
+    if is_ubuntu || is_debian; then
+        install_docker_on_linux
         exit 0
     fi
 
@@ -42,14 +42,20 @@ install_docker() {
 }
 
 show_unsupported_system_message() {
-    echo "Docker installation is supported only on Ubuntu."
+    echo "Docker installation is supported only on Ubuntu and Debian."
     echo
     echo "On macOS, install Docker Desktop manually:"
     echo "https://docs.docker.com/desktop/setup/install/mac-install/"
 }
 
-install_docker_on_ubuntu() {
-    echo "Installing Docker on Ubuntu..."
+install_docker_on_linux() {
+    local distro=""
+    local repository=""
+
+    distro="$(. /etc/os-release && echo "$ID")"
+    repository="https://download.docker.com/linux/$distro"
+
+    echo "Installing Docker on $distro..."
 
     run_as_root apt-get update
 
@@ -68,13 +74,13 @@ install_docker_on_ubuntu() {
 
     run_as_root install -m 0755 -d /etc/apt/keyrings
 
-    run_as_root curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+    run_as_root curl -fsSL "$repository/gpg" \
         -o /etc/apt/keyrings/docker.asc
 
     run_as_root chmod a+r /etc/apt/keyrings/docker.asc
 
     echo \
-        "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+        "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] $repository \
         $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" \
         | run_as_root tee /etc/apt/sources.list.d/docker.list >/dev/null
 

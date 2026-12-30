@@ -23,6 +23,10 @@ is_ubuntu() {
     [[ -f /etc/os-release ]] && grep -q '^ID=ubuntu$' /etc/os-release
 }
 
+is_debian() {
+    [[ -f /etc/os-release ]] && grep -q '^ID=debian$' /etc/os-release
+}
+
 install_package() {
     local package="$1"
 
